@@ -442,8 +442,12 @@ public static class UIBuilder
 
         title.SetParent(panel.transform, false);
         A(title, 0.05f, 0.52f, 0.95f, 0.64f);
-        Type(title.GetComponent<TMP_Text>(), skin, true, 96f, UISkin.Red, TextAlignmentOptions.Center);
-        title.GetComponent<TMP_Text>().characterSpacing = 12f;
+        var tt = title.GetComponent<TMP_Text>();
+        Type(tt, skin, true, 96f, UISkin.Red, TextAlignmentOptions.Center);
+        tt.characterSpacing = 12f;
+        // "COORDINATES LOGGED" is twice as long as "DAY 181": shrink to fit on one line.
+        tt.textWrappingMode = TextWrappingModes.NoWrap;
+        tt.enableAutoSizing = true; tt.fontSizeMin = 48f; tt.fontSizeMax = 96f;
 
         Img(panel.transform, "EndRule", skin.divider, Color.white, 0.2f, 0.505f, 0.8f, 0.52f);
 

@@ -60,6 +60,7 @@ public static class V2Builder
         BuildVisualPass(station.transform, director);
         BuildCockpit();
         BuildUI();
+        UIBuilder.Apply(); // final-project UI redesign on top of the v2 layout
         BuildVignette();
         Cleanup(station.transform);
 
@@ -980,9 +981,11 @@ public static class V2Builder
         if (startCanvas != null)
         {
             startCanvas.SetParent(c, false);
-            startCanvas.localPosition = new Vector3(0f, 1.45f, 1.55f);
+            // In front of the dashboard (its leading edge is at z 1.47) and above it,
+            // so the console never cuts through the bottom of the panel.
+            startCanvas.localPosition = new Vector3(0f, 1.66f, 1.35f);
             startCanvas.localRotation = Quaternion.identity;
-            startCanvas.localScale = Vector3.one * 0.00062f;
+            startCanvas.localScale = Vector3.one * 0.00056f;
             var follow = startCanvas.GetComponent<WorldSpaceUIFollow>();
             if (follow != null) follow.enabled = false;
             rig.startCanvas = startCanvas.GetComponent<Canvas>();

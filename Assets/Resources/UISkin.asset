@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86a17367e205e4702b92001c663724f7, type: 3}
+  m_Name: UISkin
+  m_EditorClassIdentifier: Assembly-CSharp::UISkin
+  panelMain: {fileID: 21300000, guid: 24eca081a915544bc8dcbee13bdce965, type: 3}
+  panelDialogue: {fileID: 21300000, guid: d8bff24db1f3f4cc9b1cb991c1f8c5e1, type: 3}
+  panelHud: {fileID: 21300000, guid: 35dd96b5b1466436e8951d699c789822, type: 3}
+  panelWarn: {fileID: 21300000, guid: 6c13087d0be1442679029ce795353852, type: 3}
+  backdrop: {fileID: 21300000, guid: 5c33818ca0947424ba758f524d263f1b, type: 3}
+  divider: {fileID: 21300000, guid: 2773f5d370af34caaa55816e01d90c93, type: 3}
+  tabCyan: {fileID: 21300000, guid: a7da7ff5394c04c488048abb3d1a567c, type: 3}
+  tabAmber: {fileID: 21300000, guid: 22146207e4b8d4634879a04458af7697, type: 3}
+  tabRed: {fileID: 21300000, guid: 53b7b45e3497042dd89492b72977746e, type: 3}
+  btnNormal: {fileID: 21300000, guid: 6a81638f2bbda4cbabed68fc28b759d6, type: 3}
+  btnHover: {fileID: 21300000, guid: f7148e970a5ef4ac68b605f0fd3a7df0, type: 3}
+  btnPressed: {fileID: 21300000, guid: 2de612ff92fee48bab403847daf5415b, type: 3}
+  btnDisabled: {fileID: 21300000, guid: 1eb10edd91ece4c63b48adb3f18a14b5, type: 3}
+  btn2Normal: {fileID: 21300000, guid: 9e47c1ca8b4c6479baa42fff6e26c73c, type: 3}
+  btn2Hover: {fileID: 21300000, guid: 9e049eeab5c2a41a2acc00fcde4477cc, type: 3}
+  btn2Pressed: {fileID: 21300000, guid: d3f6406bd95d2488c957f64366b6d3e4, type: 3}
+  btn2Disabled: {fileID: 21300000, guid: 7f411ab4f2eb6436db9c57d58359f842, type: 3}
+  keyNormal: {fileID: 21300000, guid: 5418a8d797b954248a3c3bc3f91cca86, type: 3}
+  keyHover: {fileID: 21300000, guid: f42863f70343b403281768d56b98ab9d, type: 3}
+  keyPressed: {fileID: 21300000, guid: 581406997ebbf4b62b527d45767fee86, type: 3}
+  switchOn: {fileID: 21300000, guid: 89d59cd5360134e0bbd6600c8334c6c3, type: 3}
+  switchOff: {fileID: 21300000, guid: b4d34438b8d46432da7df0b962f188fc, type: 3}
+  iconTrigger: {fileID: 21300000, guid: a2875e1404d7c4438a5adbbafd656883, type: 3}
+  iconStickMove: {fileID: 21300000, guid: cecccd0f3a8ab4efcb36f7ef92997a38, type: 3}
+  iconStickTurn: {fileID: 21300000, guid: cb6df3956798f48f49e1245dbbe475a3, type: 3}
+  iconObjective: {fileID: 21300000, guid: 3f42fb15b0ecf4114b26bb405ae42396, type: 3}
+  iconLog: {fileID: 21300000, guid: 700081e61005d47e4893dd6a5f0152ed, type: 3}
+  iconEcho: {fileID: 21300000, guid: bfc0214a05c1c495f828892a3ffac7e8, type: 3}
+  iconCrew: {fileID: 21300000, guid: 6a0ff965be0f24b599c5e689e314bf10, type: 3}
+  iconRadio: {fileID: 21300000, guid: ef633c4f843a24d5ca7146796dd3fcc0, type: 3}
+  iconChevron: {fileID: 21300000, guid: 22fd38a5d9ce34f0c9d96c880d815575, type: 3}
+  logo: {fileID: 21300000, guid: a804d47abf4f04e29a2c2a72f3263d04, type: 3}
+  emblemDay181: {fileID: 21300000, guid: 4ac362f4786d24709904a2f450ee8141, type: 3}
+  emblemSealed: {fileID: 21300000, guid: ce5d0b9516fef493791bf59e54e799ba, type: 3}
+  emblemLogged: {fileID: 21300000, guid: 98e6d288dddc34ebf92a17b6a53ef004, type: 3}
+  promptAmber: {fileID: 21300000, guid: 0841ebfba2f0c4c8782f9c8bdafc6771, type: 3}
+  promptCyan: {fileID: 21300000, guid: 343877df0b57d43e5ab4ae3554f11985, type: 3}
+  headFont: {fileID: 11400000, guid: 1d210dedd48234c958f6a36ff7581a79, type: 2}
+  bodyFont: {fileID: 11400000, guid: fc1a5b981287a4add8ba0d593cd62c04, type: 2}
+  headOverlay: {fileID: 2100000, guid: 4c9897cd6a0074f948fbd7edb8fbdcd6, type: 2}
+  bodyOverlay: {fileID: 2100000, guid: 9263f66ae9c764e029aca5272a364bbf, type: 2}
+  imageOverlay: {fileID: 2100000, guid: d9b9cbc4a54444cecad08e8ff224f3aa, type: 2}

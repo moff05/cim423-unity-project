@@ -8,6 +8,8 @@ public class ComfortToggleButton : MonoBehaviour
     public enum Option { TurnMode, Vignette }
     public Option option;
     public TMP_Text label;
+    // On/off switch graphic beside the label (set by UIBuilder).
+    public Image switchImage;
 
     void Awake()
     {
@@ -25,6 +27,11 @@ public class ComfortToggleButton : MonoBehaviour
 
     void Refresh()
     {
+        if (switchImage != null && UISkin.Get() != null)
+        {
+            bool on = option == Option.TurnMode ? ComfortSettings.SmoothTurn : ComfortSettings.Vignette;
+            switchImage.sprite = on ? UISkin.Get().switchOn : UISkin.Get().switchOff;
+        }
         if (label == null) return;
         label.text = option == Option.TurnMode
             ? "TURN: " + (ComfortSettings.SmoothTurn ? "SMOOTH" : "SNAP")

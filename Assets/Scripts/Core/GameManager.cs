@@ -6,6 +6,8 @@ public class GameManager : MonoBehaviour
 
     public string PlayerName { get; private set; } = "Traveler";
     public bool StoryStarted { get; private set; }
+    // When the player stepped aboard, for the end screen's "time aboard".
+    public float StoryStartTime { get; private set; }
     // Set the moment the intro cinematic begins (before the flight/jump),
     // as opposed to StoryStarted which fires once the player is actually
     // standing in the station - ambience listens to this one so the ship
@@ -30,6 +32,7 @@ public class GameManager : MonoBehaviour
 
     public void MarkStoryStarted()
     {
+        if (!StoryStarted) StoryStartTime = Time.time;
         StoryStarted = true;
     }
 

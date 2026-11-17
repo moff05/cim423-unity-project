@@ -50,11 +50,43 @@ public class EndScreenController : MonoBehaviour
                 body = "You logged the station for recovery and left. Whatever happened to the crew on Day 181, you never found out. They left more behind than you read.";
                 break;
         }
-        body += "\n\n<color=#59D9FF>CREW LOGS RECOVERED  " + StoryState.LogsFound + " / " + StoryState.TotalLogs + "</color>";
+        var skin = UISkin.Get();
+        string stats = "CREW LOGS " + StoryState.LogsFound + "/" + StoryState.TotalLogs;
+        var gm = GameManager.Instance;
+        if (gm != null && gm.StoryStarted)
+        {
+            int secs = Mathf.RoundToInt(Time.time - gm.StoryStartTime);
+            stats += "   TIME ABOARD " + (secs / 60) + ":" + (secs % 60).ToString("00");
+        }
+        // The stats get their own line in the redesigned screen; the old one
+        // appends them to the body.
+        bool hasStatsLine = false;
+        foreach (var t in GetComponentsInChildren<TMP_Text>(true))
+            if (t.name == "EndStats") { t.text = stats; hasStatsLine = true; }
+        if (!hasStatsLine) body += "\n\n<color=#59D9FF>" + stats + "</color>";
         foreach (var t in GetComponentsInChildren<TMP_Text>(true))
         {
             if (t.name == "EndTitle") t.text = title;
             else if (t.name == "EndBody") t.text = body;
+            else if (t.name == "EndKicker") t.text = kind == EndingKind.Day181 ? "ENDING  //  YOU STAYED" : kind == EndingKind.Sealed ? "ENDING  //  YOU SEALED IT" : "ENDING  //  YOU LEFT";
+        }
+        // Emblem and accent colour per ending: gold artifact, red seal, cyan beacon.
+        if (skin != null)
+        {
+            var accent = kind == EndingKind.Day181 ? UISkin.Amber : kind == EndingKind.Sealed ? UISkin.Red : UISkin.Cyan;
+            foreach (var img in GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                if (img.name == "EndEmblem")
+                    img.sprite = kind == EndingKind.Day181 ? skin.emblemDay181 : kind == EndingKind.Sealed ? skin.emblemSealed : skin.emblemLogged;
+            foreach (var t in GetComponentsInChildren<TMP_Text>(true))
+                if (t.name == "EndTitle" || t.name == "EndKicker") t.color = accent;
+            // Log pips: one diamond per crew log, lit if found.
+            int i = 0;
+            foreach (var img in GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                if (img.name.StartsWith("LogPip"))
+                {
+                    img.color = i < StoryState.LogsFound ? UISkin.Cyan : new Color(0.35f, 0.45f, 0.55f, 0.6f);
+                    i++;
+                }
         }
         Debug.Log("[EndScreen] ending=" + kind + " logs=" + StoryState.LogsFound);
         Show();

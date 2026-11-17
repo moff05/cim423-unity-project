@@ -26,6 +26,7 @@ public class ObjectiveHUD : MonoBehaviour
 
     CanvasGroup canvasGroup;
     TMP_Text text;
+    TMP_Text logs;
     string lastShown;
     string lastLine;
     ArtifactInteractable artifact;
@@ -52,21 +53,46 @@ public class ObjectiveHUD : MonoBehaviour
         follow.repositionAngle = 30f;
         follow.distanceTolerance = 0.5f;
 
+        // Framed plate pinned to the top of the canvas: above the eyeline.
+        var skin = UISkin.Get();
+        var plateRT = new GameObject("ObjectivePlate", typeof(RectTransform)).GetComponent<RectTransform>();
+        plateRT.SetParent(canvasGO.transform, false);
+        UISkin.Stretch(plateRT, 0.12f, 0.80f, 0.88f, 1f);
+        if (skin != null)
+        {
+            UISkin.AddImage(plateRT, "Plate", skin.panelHud, new Color(1f, 1f, 1f, 0.95f), overlay: true);
+            var icon = UISkin.AddImage(plateRT, "Diamond", skin.iconObjective, UISkin.Amber, overlay: true, sliced: false);
+            UISkin.Stretch(icon.rectTransform, 0.03f, 0.22f, 0.12f, 0.78f);
+            var tag = new GameObject("Tag", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            tag.transform.SetParent(plateRT, false);
+            UISkin.Stretch(tag.rectTransform, 0.15f, 0.60f, 0.97f, 0.93f);
+            tag.text = "NEXT OBJECTIVE";
+            tag.fontSize = 26f;
+            tag.characterSpacing = 10f;
+            tag.color = UISkin.Amber;
+            tag.alignment = TextAlignmentOptions.Left;
+            V2Text.MakeOverlay(tag, true);
+            logs = new GameObject("Logs", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            logs.transform.SetParent(plateRT, false);
+            UISkin.Stretch(logs.rectTransform, 0.5f, 0.60f, 0.96f, 0.93f);
+            logs.fontSize = 24f;
+            logs.color = UISkin.Cyan;
+            logs.alignment = TextAlignmentOptions.Right;
+            V2Text.MakeOverlay(logs);
+        }
+
         var textGO = new GameObject("ObjectiveText");
-        textGO.transform.SetParent(canvasGO.transform, false);
+        textGO.transform.SetParent(plateRT, false);
         text = textGO.AddComponent<TextMeshProUGUI>();
-        text.alignment = TextAlignmentOptions.Top;
-        text.fontSize = 44f;
-        text.outlineWidth = 0.25f;
-        text.outlineColor = Color.black;
-        V2Text.MakeOverlay(text);
-        text.color = new Color(1f, 0.85f, 0.3f);
+        text.alignment = TextAlignmentOptions.Left;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 26f;
+        text.fontSizeMax = 38f;
+        text.color = UISkin.Ink;
         text.text = "";
-        var textRT = textGO.GetComponent<RectTransform>();
-        textRT.anchorMin = new Vector2(0f, 0.86f);
-        textRT.anchorMax = new Vector2(1f, 1f);
-        textRT.offsetMin = Vector2.zero;
-        textRT.offsetMax = Vector2.zero;
+        V2Text.MakeOverlay(text);
+        if (skin == null) { text.outlineWidth = 0.25f; text.outlineColor = Color.black; }
+        UISkin.Stretch(text.rectTransform, 0.15f, 0.10f, 0.97f, 0.60f);
 
         canvasGroup.alpha = 0f;
     }
@@ -93,9 +119,10 @@ public class ObjectiveHUD : MonoBehaviour
         {
             lastShown = desc;
         }
-        string line = "NEXT: " + desc;
-        if (StoryState.LogsFound > 0)
-            line += "\n<size=70%><color=#59D9FF>CREW LOGS " + StoryState.LogsFound + "/" + StoryState.TotalLogs + "</color></size>";
+        string line = UISkin.Get() != null ? desc : "NEXT: " + desc;
+        string logLine = StoryState.LogsFound > 0 ? "CREW LOGS " + StoryState.LogsFound + "/" + StoryState.TotalLogs : "";
+        if (logs != null) logs.text = logLine;
+        else if (logLine.Length > 0) line += "\n<size=70%><color=#59D9FF>" + logLine + "</color></size>";
         if (line != lastLine)
         {
             lastLine = line;

@@ -23,7 +23,7 @@ public class CrewLog : MonoBehaviour, IDesktopInteractable
     void Awake()
     {
         mpb = new MaterialPropertyBlock();
-        hint = FloatingHintText.Attach(transform, 0.3f);
+        hint = FloatingHintText.Attach(transform, 0.3f, optional: true);
     }
 
     void Start()

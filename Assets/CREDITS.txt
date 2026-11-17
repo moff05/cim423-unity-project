@@ -77,3 +77,8 @@ CODE AND PACKAGES
 - Unity XR Interaction Toolkit 3.6.0 Starter Assets (XR rig, tunneling
   vignette), Assets/Samples. Unity Companion License.
 - TextMesh Pro (Assets/TextMesh Pro). Unity Companion License.
+
+Final project UI redesign (2026-11-17)
+- Rajdhani (Indian Type Foundry), SIL Open Font License 1.1: headings, buttons, labels. Assets/Art/UI/Fonts/OFL.txt
+- Space Mono (Colophon Foundry for Google), SIL Open Font License 1.1: body text, captions, HUD.
+- Every UI sprite (panels, buttons with hover/pressed frames, keyboard keys, icons, logo, ending emblems, hover reticles) is drawn by Tools/gen_ui.py for this project. No stock or store UI art.

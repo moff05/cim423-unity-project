@@ -95,6 +95,17 @@ public class OnScreenKeyboard : MonoBehaviour
         button.targetGraphic = image;
         button.onClick.AddListener(onClick);
 
+        // Drawn key art with its own hover and pressed frames.
+        var skin = UISkin.Get();
+        if (skin != null)
+        {
+            image.sprite = skin.keyNormal;
+            image.type = Image.Type.Sliced;
+            image.color = color == WideKeyColor ? new Color(0.75f, 0.9f, 1f) : Color.white;
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState { highlightedSprite = skin.keyHover, pressedSprite = skin.keyPressed, selectedSprite = skin.keyNormal };
+        }
+
         var labelGO = new GameObject("Label", typeof(RectTransform));
         labelGO.transform.SetParent(go.transform, false);
         var labelRT = (RectTransform)labelGO.transform;
@@ -111,6 +122,16 @@ public class OnScreenKeyboard : MonoBehaviour
         text.enableAutoSizing = true;
         text.fontSizeMin = 14f;
         text.fontSizeMax = text.fontSize;
+        if (skin != null)
+        {
+            UISkin.Font(text, true);
+            text.fontSize = text.fontSizeMax = label.Length > 1 ? 34f : 46f;
+            var fx = go.AddComponent<UIHoverFX>();
+            fx.normalLabel = KeyLabelColor;
+            fx.hoverLabel = Color.white;
+            fx.pressedLabel = new Color32(8, 18, 30, 255);
+            fx.hoverScale = 1.08f;
+        }
 
         return button;
     }

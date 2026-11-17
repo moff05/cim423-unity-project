@@ -45,6 +45,14 @@ public class AmbientCaption : MonoBehaviour
         var plate = plateGO.AddComponent<UnityEngine.UI.Image>();
         plate.color = new Color(0f, 0.03f, 0.05f, 0.72f);
         plate.raycastTarget = false;
+        var skin = UISkin.Get();
+        if (skin != null)
+        {
+            plate.sprite = skin.panelHud;
+            plate.type = UnityEngine.UI.Image.Type.Sliced;
+            plate.color = new Color(1f, 1f, 1f, 0.9f);
+            if (skin.imageOverlay != null) plate.material = skin.imageOverlay;
+        }
         var plateRT = plateGO.GetComponent<RectTransform>();
         plateRT.anchorMin = new Vector2(0.02f, 0.18f);
         plateRT.anchorMax = new Vector2(0.98f, 0.5f);
@@ -59,11 +67,14 @@ public class AmbientCaption : MonoBehaviour
         text.fontSizeMin = 28f;
         text.fontSizeMax = 40f;
         text.color = new Color(0.86f, 0.93f, 1f);
-        text.fontStyle = FontStyles.Italic;
-        text.outlineWidth = 0.2f;
-        text.outlineColor = new Color(0f, 0f, 0f, 0.9f);
         text.text = "";
         V2Text.MakeOverlay(text);
+        if (skin == null)
+        {
+            text.fontStyle = FontStyles.Italic;
+            text.outlineWidth = 0.2f;
+            text.outlineColor = new Color(0f, 0f, 0f, 0.9f);
+        }
         // Pinned to the bottom of a tall canvas: below the eyeline, above the
         // dialogue bar.
         var textRT = textGO.GetComponent<RectTransform>();
@@ -77,7 +88,7 @@ public class AmbientCaption : MonoBehaviour
     {
         if (Instance == null) return;
         if (GameManager.Instance != null) line = GameManager.Instance.Format(line);
-        string full = string.IsNullOrEmpty(speaker) ? line : "<color=#59D9FF><b>" + speaker + "</b></color>  " + line;
+        string full = string.IsNullOrEmpty(speaker) ? line : "<color=#59D9FF><b>" + speaker.ToUpper() + "</b></color>   " + line;
         Instance.queue.Enqueue((full, seconds));
         if (!Instance.running) Instance.StartCoroutine(Instance.Run());
     }

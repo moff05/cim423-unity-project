@@ -52,6 +52,7 @@ public class IntroSequence : MonoBehaviour
     public AudioSource jumpAudio;
 
     bool playing;
+    GameObject stationExterior;
 
     void Awake()
     {
@@ -102,6 +103,13 @@ public class IntroSequence : MonoBehaviour
         if (secondaryLight != null) secondaryLight.enabled = true;
         if (interiorRoot != null) interiorRoot.SetActive(false);
 
+        // The station exterior sits on the flight line far ahead, and the
+        // cinematic camera's far clip (4000) reaches it from the departure
+        // point, so the ship was visible before the jump. Hide it until the
+        // jump-cut puts us next to it.
+        if (stationExterior == null) stationExterior = GameObject.Find("StationExterior");
+        if (stationExterior != null) stationExterior.SetActive(false);
+
         // Recenter yaw: now that CinematicCamera has real head-tracking
         // (see the TrackedPoseDriver fix), the flight's "forward" needs to
         // be wherever the player happens to be physically facing right now
@@ -140,6 +148,7 @@ public class IntroSequence : MonoBehaviour
             if (FadeController.Instance != null)
                 yield return FadeController.Instance.FadeToBlack(jumpFlashDuration);
             rigTransform.localPosition = postJumpPosition;
+            if (stationExterior != null) stationExterior.SetActive(true);
             if (FadeController.Instance != null)
                 yield return FadeController.Instance.FadeFromBlack(jumpFlashDuration);
 
@@ -171,13 +180,28 @@ public class IntroSequence : MonoBehaviour
         if (secondaryLight != null) secondaryLight.enabled = false;
         if (cinematicRigRoot != null) cinematicRigRoot.SetActive(false);
         if (interiorRoot != null) interiorRoot.SetActive(true);
-        if (xrLocomotion != null) xrLocomotion.SetActive(true);
+        if (stationExterior != null) stationExterior.SetActive(true);
 
+        // Move the player BEFORE turning locomotion (and its gravity) back on.
+        // The XR rig carries a CharacterController: moving its transform while
+        // it is enabled leaves the physics body at the old spot (out in space,
+        // no floor), so the first gravity step dropped the player out of the
+        // sky instead of into the docking bay. Disable it, move, sync physics,
+        // then re-enable.
         if (playerRoot != null && dockingBaySpawnPoint != null)
         {
+            var cc = playerRoot.GetComponentInChildren<CharacterController>(true);
+            bool ccWasEnabled = cc != null && cc.enabled;
+            if (cc != null) cc.enabled = false;
             playerRoot.position = dockingBaySpawnPoint.position;
             playerRoot.rotation = dockingBaySpawnPoint.rotation;
+            Physics.SyncTransforms();
+            if (cc != null) cc.enabled = ccWasEnabled;
         }
+        // Give the interior colliders a physics step to register first.
+        yield return new WaitForFixedUpdate();
+        if (xrLocomotion != null) xrLocomotion.SetActive(true);
+        fallGuardActive = true;
 
         if (playerCamera != null)
         {
@@ -204,6 +228,24 @@ public class IntroSequence : MonoBehaviour
             yield return DialogueUI.Instance.ShowAndWaitForInput("{PlayerName}", "You always say that.");
 
         GameManager.Instance?.MarkStoryStarted();
+    }
+
+    // Safety net: if the player ever drops well below the station floor
+    // (boundary reset, recenter, a gap in the colliders), put them back at
+    // the docking bay spawn instead of letting them fall forever.
+    bool fallGuardActive;
+    void LateUpdate()
+    {
+        if (!fallGuardActive || playerRoot == null || dockingBaySpawnPoint == null) return;
+        if (playerRoot.position.y < dockingBaySpawnPoint.position.y - 3f)
+        {
+            var cc = playerRoot.GetComponentInChildren<CharacterController>(true);
+            bool was = cc != null && cc.enabled;
+            if (cc != null) cc.enabled = false;
+            playerRoot.position = dockingBaySpawnPoint.position;
+            Physics.SyncTransforms();
+            if (cc != null) cc.enabled = was;
+        }
     }
 
     IEnumerator FadeOutAudio(AudioSource source, float time)

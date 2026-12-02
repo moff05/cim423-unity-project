@@ -53,6 +53,7 @@ public class IntroSequence : MonoBehaviour
 
     bool playing;
     GameObject stationExterior;
+    GameObject stationHero;
 
     void Awake()
     {
@@ -109,6 +110,10 @@ public class IntroSequence : MonoBehaviour
         // jump-cut puts us next to it.
         if (stationExterior == null) stationExterior = GameObject.Find("StationExterior");
         if (stationExterior != null) stationExterior.SetActive(false);
+        // The destination ship ("StationHero", parked at z 3450) is what was
+        // visible straight ahead during departure. Hide it until the jump.
+        if (stationHero == null) stationHero = GameObject.Find("StationHero");
+        if (stationHero != null) stationHero.SetActive(false);
 
         // Recenter yaw: now that CinematicCamera has real head-tracking
         // (see the TrackedPoseDriver fix), the flight's "forward" needs to
@@ -149,6 +154,7 @@ public class IntroSequence : MonoBehaviour
                 yield return FadeController.Instance.FadeToBlack(jumpFlashDuration);
             rigTransform.localPosition = postJumpPosition;
             if (stationExterior != null) stationExterior.SetActive(true);
+            if (stationHero != null) stationHero.SetActive(true);
             if (FadeController.Instance != null)
                 yield return FadeController.Instance.FadeFromBlack(jumpFlashDuration);
 
@@ -188,16 +194,7 @@ public class IntroSequence : MonoBehaviour
         // no floor), so the first gravity step dropped the player out of the
         // sky instead of into the docking bay. Disable it, move, sync physics,
         // then re-enable.
-        if (playerRoot != null && dockingBaySpawnPoint != null)
-        {
-            var cc = playerRoot.GetComponentInChildren<CharacterController>(true);
-            bool ccWasEnabled = cc != null && cc.enabled;
-            if (cc != null) cc.enabled = false;
-            playerRoot.position = dockingBaySpawnPoint.position;
-            playerRoot.rotation = dockingBaySpawnPoint.rotation;
-            Physics.SyncTransforms();
-            if (cc != null) cc.enabled = ccWasEnabled;
-        }
+        PlacePlayerAtSpawn();
         // Give the interior colliders a physics step to register first.
         yield return new WaitForFixedUpdate();
         if (xrLocomotion != null) xrLocomotion.SetActive(true);
@@ -238,14 +235,43 @@ public class IntroSequence : MonoBehaviour
     {
         if (!fallGuardActive || playerRoot == null || dockingBaySpawnPoint == null) return;
         if (playerRoot.position.y < dockingBaySpawnPoint.position.y - 3f)
+            PlacePlayerAtSpawn();
+    }
+
+    // Puts the player's HEAD (not the rig origin) at the docking bay spawn.
+    // On Quest the XR Origin is the play-space center and the headset sits
+    // wherever the player physically stands inside it, so moving only the
+    // origin left a player standing off-center outside the hull with no
+    // floor under them. Rotate the rig so the head faces the spawn's forward,
+    // slide it so the head is over the spawn, and set the origin on the floor.
+    void PlacePlayerAtSpawn()
+    {
+        if (playerRoot == null || dockingBaySpawnPoint == null) return;
+        var cc = playerRoot.GetComponentInChildren<CharacterController>(true);
+        bool ccWasEnabled = cc != null && cc.enabled;
+        if (cc != null) cc.enabled = false;
+
+        Transform head = playerCamera != null ? playerCamera.transform : null;
+        bool headInsideRig = head != null && head != playerRoot && head.IsChildOf(playerRoot);
+        if (headInsideRig)
         {
-            var cc = playerRoot.GetComponentInChildren<CharacterController>(true);
-            bool was = cc != null && cc.enabled;
-            if (cc != null) cc.enabled = false;
-            playerRoot.position = dockingBaySpawnPoint.position;
-            Physics.SyncTransforms();
-            if (cc != null) cc.enabled = was;
+            Vector3 headFwd = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            Vector3 spawnFwd = Vector3.ProjectOnPlane(dockingBaySpawnPoint.forward, Vector3.up);
+            if (headFwd.sqrMagnitude > 1e-4f && spawnFwd.sqrMagnitude > 1e-4f)
+                playerRoot.RotateAround(head.position, Vector3.up, Vector3.SignedAngle(headFwd, spawnFwd, Vector3.up));
+            Vector3 offset = dockingBaySpawnPoint.position - head.position;
+            offset.y = 0f;
+            Vector3 p = playerRoot.position + offset;
+            p.y = dockingBaySpawnPoint.position.y - 1.6f + 0.02f; // spawn marks eye height; origin goes on the floor
+            playerRoot.position = p;
         }
+        else
+        {
+            playerRoot.position = dockingBaySpawnPoint.position;
+            playerRoot.rotation = dockingBaySpawnPoint.rotation;
+        }
+        Physics.SyncTransforms();
+        if (cc != null) cc.enabled = ccWasEnabled;
     }
 
     IEnumerator FadeOutAudio(AudioSource source, float time)
